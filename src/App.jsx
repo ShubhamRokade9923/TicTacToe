@@ -42,6 +42,7 @@ function deriveGameBoard(gameTurns) {
 
 function deriveWinner(gameBoard, players) {
   let winner;
+  let winningCells = null;
 
   for (const combination of WINNING_COMBINATIONS) {
     const firstSquareSymbol =
@@ -57,10 +58,11 @@ function deriveWinner(gameBoard, players) {
       firstSquareSymbol === thirdSquareSymbol
     ) {
       winner = players[firstSquareSymbol];
+      winningCells = combination;
     }
   }
 
-  return winner;
+  return { winner, winningCells };
 }
 
 function App() {
@@ -69,8 +71,9 @@ function App() {
 
   const activePlayer = deriveActivePlayer(gameTurns);
   const gameBoard = deriveGameBoard(gameTurns);
-  const winner = deriveWinner(gameBoard, players);
+  const { winner, winningCells } = deriveWinner(gameBoard, players);
   const hasDraw = gameTurns.length === 9 && !winner;
+  const isGameOver = winner || hasDraw;
 
   function handleSelectSquare(rowIndex, colIndex) {
     setGameTurns((prevTurns) => {
@@ -105,22 +108,41 @@ function App() {
           <Player
             initialName={PLAYERS.X}
             symbol="X"
-            isActive={activePlayer === 'X'}
+            isActive={activePlayer === 'X' && !isGameOver}
             onChangeName={handlePlayerNameChange}
           />
+          <li className="players-vs" aria-hidden="true">
+            VS
+          </li>
           <Player
             initialName={PLAYERS.O}
             symbol="O"
-            isActive={activePlayer === 'O'}
+            isActive={activePlayer === 'O' && !isGameOver}
             onChangeName={handlePlayerNameChange}
           />
         </ol>
-        {(winner || hasDraw) && (
-          <GameOver winner={winner} onRestart={handleRestart} />
+
+        {!isGameOver && (
+          <p id="turn-indicator" className={`turn-${activePlayer.toLowerCase()}`}>
+            <span className="turn-dot" />
+            {players[activePlayer]}&apos;s turn
+            <span className={`turn-symbol symbol-${activePlayer.toLowerCase()}`}>
+              {activePlayer}
+            </span>
+          </p>
         )}
-        <GameBoard onSelectSquare={handleSelectSquare} board={gameBoard} />
+
+        {isGameOver && (
+          <GameOver winner={winner} hasDraw={hasDraw} onRestart={handleRestart} />
+        )}
+        <GameBoard
+          onSelectSquare={handleSelectSquare}
+          board={gameBoard}
+          winningCells={winningCells}
+          disabled={isGameOver}
+        />
       </div>
-      <Log turns={gameTurns} />
+      <Log turns={gameTurns} players={players} />
     </main>
   );
 }
