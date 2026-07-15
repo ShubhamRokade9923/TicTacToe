@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import Logo from './components/Logo.jsx';
 import Player from './components/Player.jsx';
 import GameBoard from './components/GameBoard.jsx';
 import Log from './components/Log.jsx';
@@ -102,7 +103,12 @@ function App() {
   }
 
   return (
-    <main>
+    <div className="app-shell">
+      <header className="app-header">
+        <Logo />
+        <h1>Tic-Tac-Toe</h1>
+      </header>
+      <main>
       <div id="game-container">
         <ol id="players" className="highlight-player">
           <Player
@@ -143,7 +149,8 @@ function App() {
         />
       </div>
       <Log turns={gameTurns} players={players} />
-    </main>
+      </main>
+    </div>
   );
 }
 

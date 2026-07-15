@@ -44,7 +44,7 @@ export default function Player({
         {editablePlayerName}
       </span>
       <button onClick={handleEditClick} aria-label={isEditing ? 'Save name' : 'Edit name'}>
-        {isEditing ? 'Save' : 'Edit'}
+        {isEditing ? '✓' : '✎'}
       </button>
     </li>
   );
